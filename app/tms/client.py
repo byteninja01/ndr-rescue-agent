@@ -15,6 +15,7 @@ import httpx
 from app.tms.rate_limiter import (
     PRIORITY_CONVERSATION,
     PRIORITY_POLL,
+    PRIORITY_WRITE,
     RateLimiterRegistry,
 )
 
@@ -158,6 +159,7 @@ class TMSClient:
         params: dict[str, Any] | None = None,
         json_body: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
+        retry_transient: bool = True,
     ) -> Any:
         start_deadline = self._clock()
         attempt = 0
@@ -197,7 +199,7 @@ class TMSClient:
                         latency_ms=latency_ms,
                         request_id=request_id,
                     )
-                    if attempt >= self.max_attempts:
+                    if not retry_transient or attempt >= self.max_attempts:
                         raise TMSUnavailableError(
                             f"TMS transport failure after {attempt} attempts: {exc}"
                         ) from exc
@@ -231,7 +233,7 @@ class TMSClient:
                 # TMS-5: Retry 5xx
                 if resp.status_code >= 500:
                     attempt += 1
-                    if attempt >= self.max_attempts:
+                    if not retry_transient or attempt >= self.max_attempts:
                         raise TMSUnavailableError(
                             f"TMS returned {resp.status_code} after {attempt} attempts"
                         )
@@ -361,3 +363,98 @@ class TMSClient:
             priority=PRIORITY_CONVERSATION,
             json_body={"url": url},
         )
+
+    async def post_reattempt(
+        self,
+        awb: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """POST /v1/shipments/{awb}/reattempt (single attempt; WB-6 handles retry/verify)."""
+        res = await self._request(
+            "POST",
+            f"/v1/shipments/{awb}/reattempt",
+            path_template="/v1/shipments/{awb}/reattempt",
+            priority=PRIORITY_WRITE,
+            json_body=payload,
+            headers={"Idempotency-Key": idempotency_key},
+            retry_transient=False,
+        )
+        self.invalidate_shipment(awb)
+        return res
+
+    async def post_address(
+        self,
+        awb: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """POST /v1/shipments/{awb}/address (single attempt; WB-6 handles retry/verify)."""
+        res = await self._request(
+            "POST",
+            f"/v1/shipments/{awb}/address",
+            path_template="/v1/shipments/{awb}/address",
+            priority=PRIORITY_WRITE,
+            json_body=payload,
+            headers={"Idempotency-Key": idempotency_key},
+            retry_transient=False,
+        )
+        self.invalidate_shipment(awb)
+        return res
+
+    async def post_payment_mode(
+        self,
+        awb: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """POST /v1/shipments/{awb}/payment-mode (single attempt; WB-6 handles retry/verify)."""
+        res = await self._request(
+            "POST",
+            f"/v1/shipments/{awb}/payment-mode",
+            path_template="/v1/shipments/{awb}/payment-mode",
+            priority=PRIORITY_WRITE,
+            json_body=payload,
+            headers={"Idempotency-Key": idempotency_key},
+            retry_transient=False,
+        )
+        self.invalidate_shipment(awb)
+        return res
+
+    async def post_rto(
+        self,
+        awb: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """POST /v1/shipments/{awb}/rto (single attempt; WB-6 handles retry/verify)."""
+        res = await self._request(
+            "POST",
+            f"/v1/shipments/{awb}/rto",
+            path_template="/v1/shipments/{awb}/rto",
+            priority=PRIORITY_WRITE,
+            json_body=payload,
+            headers={"Idempotency-Key": idempotency_key},
+            retry_transient=False,
+        )
+        self.invalidate_shipment(awb)
+        return res
+
+    async def post_opt_out(
+        self,
+        awb: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """POST /v1/shipments/{awb}/opt-out (single attempt; WB-6 handles retry/verify)."""
+        res = await self._request(
+            "POST",
+            f"/v1/shipments/{awb}/opt-out",
+            path_template="/v1/shipments/{awb}/opt-out",
+            priority=PRIORITY_WRITE,
+            json_body=payload,
+            headers={"Idempotency-Key": idempotency_key},
+            retry_transient=False,
+        )
+        self.invalidate_shipment(awb)
+        return res
