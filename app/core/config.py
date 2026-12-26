@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     HANDOFF_AFTER_MIN: int = Field(default=60, ge=1)
     POLL_INTERVAL_SEC: int = Field(default=300, ge=10)
     OUTBOUND_ENABLED: bool = Field(default=False)
+    WEBHOOK_SECRET: str = Field(default="")
 
 
 @lru_cache
