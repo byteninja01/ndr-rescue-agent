@@ -98,6 +98,7 @@ def seed_ndrs(state: FakeTMSState, count: int = 50) -> None:
 def create_fake_tms_app(
     state: FakeTMSState | None = None,
     clock: Callable[[], float] | None = None,
+    now_ist_fn: Callable[[], datetime] | None = None,
 ) -> tuple[FastAPI, FakeTMSState]:
     """Create a FastAPI FakeTMS instance and return (app, state)."""
     st = state or FakeTMSState()
@@ -258,7 +259,7 @@ def create_fake_tms_app(
             )
 
         dt = datetime.strptime(body["date"], "%Y-%m-%d").date()
-        today = datetime.now(IST).date()
+        today = (now_ist_fn() if now_ist_fn else datetime.now(IST)).date()
         if dt.weekday() == 6:
             return Response(
                 content='{"error":{"code":"SUNDAY","message":"No deliveries on Sunday"}}',

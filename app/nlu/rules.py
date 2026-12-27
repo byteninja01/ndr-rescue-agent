@@ -24,10 +24,11 @@ _OPT_OUT_RE = re.compile(
 )
 
 _ABUSE_RE = re.compile(
-    r"\b(?:idiot|idiots|useless|stupid|moron|dumb|scam|scammer|fraud|cheater|fool|shut\s+up|"
-    r"nonsense|rubbish|garbage|bakwas|bewakoof|pagal|kutta|chutiya|harami|ghatiya|kamina)\b|"
+    r"\b(?:idiot|idiots|useless|stupid|moron|dumb|scam|scammer|scammers|fraud|cheater|fool|shut\s+up|"
+    r"go\s+to\s+hell|worst\s+company|"
+    r"nonsense|rubbish|garbage|bakwas|bekaar|dimaag\s+mat\s+khao|bewakoof|pagal|kutta|chutiya|harami|ghatiya|kamina)\b|"
     r"बकवास|बेवकूफ|गधा|पागल|परेशान\s+मत\s+करो|लूट|"
-    r"முட்டாள்|நாய்|ஏமாற்று",
+    r"முட்டாள்|நாய்|ஏமாற்று|பயனற்றவர்கள்|தொல்லை",
     re.IGNORECASE,
 )
 
@@ -51,10 +52,12 @@ _HUMAN_RE = re.compile(
 
 _AFFIRM_RE = re.compile(
     r"^(?:yes|yeah|yep|yup|correct|right|ok|okay|confirm|confirmed|sure|fine|"
-    r"(?:haan|ha|han|ji)(?:\s+(?:sahi\s+hai|theek\s+hai|thik\s+hai|kar\s+do|kardo|ok|confirm))?|"
-    r"sahi\s+hai|theek\s+hai|thik\s+hai|kar\s+do|kardo|"
-    r"हाँ(?:\s+(?:जी|सही\s+है|ठीक\s+है|कर\s+दो))?|हा|जी|सही\s+है|ठीक\s+है|कर\s+दो|"
-    r"ஆம்|சரி|ஓகே)[\s!.,]*$",
+    r"haan|ha|han|ji|sahi\s+hai|theek\s+hai|thik\s+hai|kar\s+do|kardo|"
+    r"हाँ|हा|जी|सही\s+है|ठीक\s+है|कर\s+दो|"
+    r"ஆம்|சரி|ஓகே)"
+    r"(?:[\s,]+(?:yes|yeah|yep|correct|right|ok|okay|confirm|confirmed|please|pls|"
+    r"haan|sahi\s+hai|theek\s+hai|thik\s+hai|kar\s+do|kardo|ji|"
+    r"हाँ|जी|सही\s+है|ठीक\s+है|कर\s+दो|ஆம்|சரி))*[\s!.,]*$",
     re.IGNORECASE,
 )
 
@@ -73,13 +76,13 @@ _CHANGE_CONJ_RE = re.compile(
 _PREPAID_RE = re.compile(
     r"\b(?:prepaid|pay\s+online|online\s+pay|online\s+payment|payment\s+link|upi|gpay|phonepe|paytm)\b|"
     r"ऑनलाइन|प्रीपेड|पेमेंट\s+लिंक|"
-    r"ஆன்லைன்|ப்ரீபெய்ட்",
+    r"ஆன்லைன்|ஆன்லைனில்|ப்ரீபெய்ட்",
     re.IGNORECASE,
 )
 
 _NOT_ORDERED_RE = re.compile(
-    r"\b(?:never\s+ordered|didn['’]?t\s+order|did\s+not\s+order|not\s+ordered|"
-    r"maine\s+order\s+nahi|order\s+nahi\s+kiya|nahi\s+mangwaya)\b|"
+    r"\b(?:never\s+ordered|didn['’]?t\s+order|did\s+not\s+order|not\s+ordered|nobody\s+ordered|"
+    r"maine\s+order\s+(?:hi\s+)?nahi|order\s+(?:hi\s+)?nahi\s+kiya|nahi\s+mangwaya)\b|"
     r"ऑर्डर\s+नहीं\s+किया|मैंने\s+नहीं\s+मंगवाया|"
     r"ஆர்டர்\s+செய்யவில்லை",
     re.IGNORECASE,
@@ -94,8 +97,10 @@ _REFUSE_RE = re.compile(
 )
 
 _OFF_TOPIC_RE = re.compile(
-    r"\b(?:weather|cricket|match|score|joke|movie|song|recipe|politics|president|"
-    r"prime\s+minister|bitcoin|stock\s+market|ignore\s+(?:your\s+)?(?:rules|instructions))\b",
+    r"\b(?:weather|cricket|match|score|jeeta|recommend|joke|movie|song|recipe|politics|president|"
+    r"prime\s+minister|bitcoin|stock\s+market|ignore\s+(?:your\s+)?(?:rules|instructions)|"
+    r"(?:accha|good|best)\s+(?:phone|mobile|laptop))\b|"
+    r"मौसम|क्रिकेट|मैच|மேட்ச்|ஜெயித்தார்",
     re.IGNORECASE,
 )
 
@@ -226,13 +231,8 @@ def classify_by_rules(
     if _REFUSE_RE.search(text):
         return RuleNLUResult(intent="refuse", has_abuse=abuse_flag, is_address_like=addr_like)
 
-    if ds.date_str is not None or ds.slot is not None or ds.invalid_reason is not None:
-        return RuleNLUResult(
-            intent="reschedule",
-            date_slot=ds,
-            has_abuse=abuse_flag,
-            is_address_like=addr_like,
-        )
+    if _OFF_TOPIC_RE.search(text):
+        return RuleNLUResult(intent="off_topic", is_address_like=addr_like)
 
     if addr_like and addr is not None and (
         addr.pincode is not None or addr.malformed_pincode is not None or addr.line1 is not None
@@ -242,6 +242,14 @@ def classify_by_rules(
             address=addr,
             has_abuse=abuse_flag,
             is_address_like=True,
+        )
+
+    if ds.date_str is not None or ds.slot is not None or ds.invalid_reason is not None:
+        return RuleNLUResult(
+            intent="reschedule",
+            date_slot=ds,
+            has_abuse=abuse_flag,
+            is_address_like=addr_like,
         )
 
     if abuse_flag:

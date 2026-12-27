@@ -75,9 +75,9 @@ _WEEKDAYS = {
 }
 
 _SLOT_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
-    ("morning", ("morning", "subah", "सुबह", "காலை", "kaalai", "kalai", "am")),
-    ("afternoon", ("afternoon", "dopahar", "दोपहर", "மதியம்", "madhiyam", "madiyam", "noon")),
-    ("evening", ("evening", "shaam", "sham", "शाम", "மாலை", "maalai", "malai", "night", "raat", "pm")),
+    ("morning", ("morning", "mrng", "subah", "सुबह", "காலை", "kaalai", "kalai", "am")),
+    ("afternoon", ("afternoon", "aftn", "dopahar", "दोपहर", "மதியம்", "madhiyam", "madiyam", "noon")),
+    ("evening", ("evening", "evng", "shaam", "sham", "शाम", "மாலை", "maalai", "malai", "night", "raat", "pm")),
 ]
 
 
@@ -99,13 +99,18 @@ def _format_display(d: date) -> str:
 def parse_slot(text: str) -> str | None:
     """Extract delivery slot (morning|afternoon|evening) from text, ignoring negated slots."""
     lower = text.lower()
-    # Strip negated slot phrases like "morning nahi", "not morning", "subah nahi", "सुबह नहीं"
+    # Pass 1: strip "not [in the] <slot>" first so "evening not morning" keeps "evening"
     cleaned = re.sub(
-        r"(?:\bnot\s+(?:in\s+(?:the\s+)?)?(?:morning|afternoon|evening|subah|dopahar|shaam)\b|"
-        r"\b(?:morning|afternoon|evening|subah|dopahar|shaam)\s+(?:nahi|nhi|na|not|mat)\b|"
-        r"(?:सुबह|दोपहर|शाम)\s+नहीं)",
+        r"\bnot\s+(?:in\s+(?:the\s+)?)?(?:morning|mrng|afternoon|aftn|evening|evng|subah|dopahar|shaam)\b",
         " ",
         lower,
+    )
+    # Pass 2: strip "<slot> nahi/nhi/na/mat/नहीं"
+    cleaned = re.sub(
+        r"(?:\b(?:morning|mrng|afternoon|aftn|evening|evng|subah|dopahar|shaam)\s+(?:nahi|nhi|na|mat)\b|"
+        r"(?:सुबह|दोपहर|शाम)\s+नहीं)",
+        " ",
+        cleaned,
     )
     for slot_name, keywords in _SLOT_PATTERNS:
         for kw in keywords:
@@ -131,7 +136,7 @@ def _parse_raw_date(text: str, today: date) -> date | None:
         return today + timedelta(days=2)
 
     if (
-        re.search(r"\b(?:tomorrow|tmrw|tommorow|kal)\b", lower)
+        re.search(r"\b(?:tomorrow|tomorow|tmrw|tommorow|kal)\b", lower)
         or "कल" in norm
         or "நாளை" in norm
         or re.search(r"\b(?:naalai|nalai)\b", lower)

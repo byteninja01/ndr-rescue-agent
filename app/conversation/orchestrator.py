@@ -311,12 +311,23 @@ class ConversationOrchestrator:
             nlu = classify_by_rules(text, state=conv.state, now_ist=now_ist)
             intent = nlu.intent
 
-            # LLM fallback ONLY when rules are unsure and text is NOT address-like (SAFE-2)
-            if intent == "unclear" and not nlu.is_address_like and self.llm.enabled:
+            # LLM fallback ONLY when rules are unsure, text is NOT address-like (SAFE-2),
+            # and we are not answering a no-landmark prompt
+            skip_llm = (
+                nlu.is_address_like
+                or (
+                    conv.state == "COLLECTING"
+                    and slots.get("collecting_type") == "address"
+                    and is_no_landmark(text)
+                )
+            )
+            if intent == "unclear" and not skip_llm and self.llm.enabled:
                 llm_res = await self.llm.classify(
                     masked_in, state=conv.state, reason_code=ndr.reason_code
                 )
                 if llm_res is not None:
+                    # GPT-4o-mini-class pricing: ~₹0.013/1K input tokens, ~₹0.052/1K output tokens
+                    est_cost = (llm_res.input_tokens * 0.000013) + (llm_res.output_tokens * 0.000052)
                     db.add(
                         LLMCall(
                             conversation_id=conv.id,
@@ -324,7 +335,7 @@ class ConversationOrchestrator:
                             input_tokens=llm_res.input_tokens,
                             output_tokens=llm_res.output_tokens,
                             latency_ms=llm_res.latency_ms,
-                            cost_inr=0.0,
+                            cost_inr=est_cost,
                         )
                     )
                     cls = llm_res.classification
@@ -578,7 +589,14 @@ class ConversationOrchestrator:
             slots["landmark"] = "None"
             slots["landmark_asked"] = True
         else:
-            if addr.line1 and not (addr.pincode and len(addr.line1) < 5):
+            # Do not overwrite an already-collected line1 when customer only sends a pincode correction
+            # (e.g. "Sorry, it is 400021" or "माफ़ कीजिए, 800012 है")
+            is_pincode_only_reply = (
+                bool(slots.get("line1"))
+                and (addr.pincode is not None or addr.malformed_pincode is not None)
+                and not addr.has_house_number
+            )
+            if addr.line1 and not is_pincode_only_reply and not (addr.pincode and len(addr.line1) < 5):
                 slots["line1"] = addr.line1
                 slots["has_house_number"] = addr.has_house_number
             if addr.landmark:
