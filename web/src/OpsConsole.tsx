@@ -182,18 +182,79 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
 
   if (!user) {
     return (
-      <div className="container" style={{ maxWidth: 360, marginTop: 60 }}>
-        <div className="card">
-          <h2 style={{ margin: "0 0 10px" }}>Dellivery Ops Console</h2>
-          <form onSubmit={doLogin} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <input placeholder="Username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} required />
-            <input type="password" placeholder="Password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} required />
-            {loginErr && <div style={{ color: "#de350b" }}>{loginErr}</div>}
-            <button className="btn" type="submit">Sign In</button>
-          </form>
-          <div style={{ marginTop: 10 }}>
-            <button className="btn btn-secondary" onClick={onGoDemo} style={{ width: "100%" }}>
-              Open Customer Chat Demo
+      <div className="login-page">
+        <div className="login-shell">
+          <div className="login-hero">
+            <div>
+              <div className="topbar-brand">
+                <span className="brand-mark">D</span>
+                <span>Dellivery NDR Rescue</span>
+              </div>
+              <h1>Save failed COD deliveries before they turn into RTO.</h1>
+              <p>
+                Multilingual WhatsApp-style rescue agent with deterministic idempotent write-backs
+                to Dellivery&apos;s legacy TMS.
+              </p>
+              <div className="feature-list">
+                <div className="feature-item">
+                  <span className="feature-dot" />
+                  <span>English, Hindi (Devanagari), Hinglish &amp; Tamil script support</span>
+                </div>
+                <div className="feature-item">
+                  <span className="feature-dot" />
+                  <span>Lost-response safe TMS writes with SHA-256 Idempotency-Key</span>
+                </div>
+                <div className="feature-item">
+                  <span className="feature-dot" />
+                  <span>PII masked by default, audited reveal &amp; instant STOP opt-out</span>
+                </div>
+                <div className="feature-item">
+                  <span className="feature-dot" />
+                  <span>Live human takeover, attention queue &amp; ₹/rescue cost tracking</span>
+                </div>
+              </div>
+            </div>
+            <div style={{ fontSize: 11.5, color: "#94a3b8" }}>
+              India AI Open • Forward Deployed Engineer Pilot
+            </div>
+          </div>
+
+          <div className="login-form-pane">
+            <h2>Ops Console Sign In</h2>
+            <p className="card-subtitle" style={{ marginBottom: 18 }}>
+              Sign in with your <span className="mono">CONSOLE_USER</span> and{" "}
+              <span className="mono">CONSOLE_PASSWORD</span>.
+            </p>
+            <form onSubmit={doLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="field">
+                <label htmlFor="ops-user">Username</label>
+                <input
+                  id="ops-user"
+                  placeholder="admin"
+                  value={loginUser}
+                  onChange={(e) => setLoginUser(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="ops-pass">Password</label>
+                <input
+                  id="ops-pass"
+                  type="password"
+                  placeholder="••••••••"
+                  value={loginPass}
+                  onChange={(e) => setLoginPass(e.target.value)}
+                  required
+                />
+              </div>
+              {loginErr && <div className="alert-error">{loginErr}</div>}
+              <button className="btn" type="submit" style={{ marginTop: 4, padding: "9px 14px" }}>
+                Sign In to NDR Desk
+              </button>
+            </form>
+            <div className="divider-text">or review without signing in</div>
+            <button className="btn btn-secondary" onClick={onGoDemo} style={{ width: "100%", padding: "8px 14px" }}>
+              Open Customer Chat Demo →
             </button>
           </div>
         </div>
@@ -204,14 +265,18 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
   return (
     <div>
       <div className="topbar">
-        <div className="topbar-brand">Dellivery NDR Desk</div>
+        <div className="topbar-brand">
+          <span className="brand-mark">D</span>
+          <span>Dellivery NDR Desk</span>
+          <span className="brand-sub">Ops Console</span>
+        </div>
         <div className="topbar-nav">
           <button className={`nav-btn ${tab === "live" ? "active" : ""}`} onClick={() => setTab("live")}>Live List</button>
           <button className={`nav-btn ${tab === "attention" ? "active" : ""}`} onClick={() => setTab("attention")}>Attention Queue</button>
           <button className={`nav-btn ${tab === "metrics" ? "active" : ""}`} onClick={() => setTab("metrics")}>Metrics</button>
-          <button className="nav-btn" onClick={onGoDemo}>Demo Chat</button>
-          <button className="nav-btn" onClick={doSync}>Sync TMS</button>
-          {syncStatus && <span style={{ fontSize: 11, color: "#93c5fd" }}>{syncStatus}</span>}
+          <button className="nav-btn nav-btn-outline" onClick={onGoDemo}>Demo Chat</button>
+          <button className="nav-btn nav-btn-outline" onClick={doSync}>Sync TMS</button>
+          {syncStatus && <span className="nav-pill">{syncStatus}</span>}
           <button className="nav-btn" onClick={doLogout}>Logout ({user})</button>
         </div>
       </div>
@@ -229,24 +294,24 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
                 <div className="metric-val">{metrics.contacted}</div>
                 <div className="metric-sub">Replied: {metrics.replied}</div>
               </div>
-              <div className="metric-card">
+              <div className="metric-card ok">
                 <div className="metric-label">Resolved</div>
                 <div className="metric-val">{metrics.resolved}</div>
                 <div className="metric-sub">Containment: {metrics.containment_pct}%</div>
               </div>
-              <div className="metric-card">
+              <div className="metric-card ok">
                 <div className="metric-label">Rescued (Proxy)</div>
                 <div className="metric-val">{metrics.rescued}</div>
                 <div className="metric-sub">Rescued %: {metrics.rescued_pct}%</div>
               </div>
-              <div className="metric-card">
+              <div className="metric-card warn">
                 <div className="metric-label">Median Resolve</div>
                 <div className="metric-val">{metrics.median_time_to_resolve_min ?? "—"} min</div>
                 <div className="metric-sub">From NDR attempted_at</div>
               </div>
-              <div className="metric-card">
+              <div className={`metric-card ${metrics.cost_flag_above_10 ? "danger" : "ok"}`}>
                 <div className="metric-label">Cost / Rescue</div>
-                <div className="metric-val" style={{ color: metrics.cost_flag_above_10 ? "#de350b" : "#00875a" }}>
+                <div className="metric-val" style={{ color: metrics.cost_flag_above_10 ? "#dc2626" : "#059669" }}>
                   ₹{metrics.cost_per_rescue_inr}
                 </div>
                 <div className="metric-sub">{metrics.cost_flag_above_10 ? "ABOVE ₹10 TARGET" : "Within ₹10 target"}</div>
@@ -301,7 +366,7 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
                 </select>
               </div>
 
-              <div style={{ overflowX: "auto" }}>
+              <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
@@ -317,25 +382,25 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
                     {convs.map((c) => (
                       <tr
                         key={c.id}
-                        className="clickable"
+                        className={`clickable ${selectedId === c.id ? "selected" : ""}`}
                         onClick={() => {
                           setSelectedId(c.id);
                           setRevealedPii(null);
                           fetchDetail(c.id);
                         }}
                       >
-                        <td className="mono">{c.awb}</td>
+                        <td className="mono" style={{ fontWeight: 600 }}>{c.awb}</td>
                         <td>{c.brand}</td>
                         <td><span className="badge">{c.reason_code}</span></td>
-                        <td>{c.language}</td>
+                        <td><span className="badge badge-lang">{c.language}</span></td>
                         <td><span className={`badge badge-${c.state}`}>{c.state}</span></td>
-                        <td style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <td style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#475569" }}>
                           {c.last_message}
                         </td>
                       </tr>
                     ))}
                     {convs.length === 0 && (
-                      <tr><td colSpan={6} style={{ color: "#5e6c84" }}>No conversations match filters.</td></tr>
+                      <tr><td colSpan={6} style={{ color: "#64748b", textAlign: "center", padding: 20 }}>No conversations yet. Click <strong>Sync TMS</strong> or open <strong>Demo Chat</strong> to start one.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -360,7 +425,7 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12, background: "#f8fafc", padding: 8, borderRadius: 4, border: "1px solid #dfe3e8" }}>
+                <div className="info-strip">
                   <div><strong>Reason:</strong> {detail.ndr.reason_code} | <strong>COD:</strong> ₹{detail.ndr.cod_amount} | <strong>Outcome:</strong> {detail.outcome || "—"}</div>
                   {!revealedPii ? (
                     <div style={{ marginTop: 4 }}>
@@ -378,8 +443,8 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
                   <strong>Conversation</strong>
                   <div className="scroll-box" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {detail.messages.map((m: any) => (
-                      <div key={m.id} style={{ alignSelf: m.direction === "inbound" ? "flex-start" : "flex-end", background: m.direction === "inbound" ? "#fff" : "#dbeafe", padding: "5px 8px", borderRadius: 4, maxWidth: "85%", border: "1px solid #dfe3e8" }}>
-                        <div style={{ fontSize: 10, color: "#5e6c84" }}>{m.sender}</div>
+                      <div key={m.id} className={m.direction === "inbound" ? "ops-msg-in" : "ops-msg-out"}>
+                        <div style={{ fontSize: 10, color: "#64748b", fontWeight: 600, marginBottom: 2 }}>{m.sender}</div>
                         <div>{m.text}</div>
                       </div>
                     ))}

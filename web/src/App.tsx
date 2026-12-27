@@ -20,9 +20,13 @@ export function App() {
     return (
       <div>
         <div className="topbar">
-          <div className="topbar-brand">Dellivery NDR Rescue • Demo</div>
+          <div className="topbar-brand">
+            <span className="brand-mark">D</span>
+            <span>Dellivery NDR Rescue</span>
+            <span className="brand-sub">Demo</span>
+          </div>
           <div className="topbar-nav">
-            <button className="nav-btn" onClick={() => navigate("/ops")}>Ops Console</button>
+            <button className="nav-btn nav-btn-outline" onClick={() => navigate("/ops")}>Ops Console</button>
           </div>
         </div>
         <DemoPicker onOpenChat={(tok) => navigate(`/chat/${tok}`)} />
