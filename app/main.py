@@ -11,6 +11,7 @@ from app.api.chat import router as chat_router
 from app.api.eval import router as eval_router
 from app.api.health import router as health_router
 from app.api.ops import router as ops_router
+from app.api.voice import router as voice_router
 from app.api.webhooks import router as webhooks_router
 from app.core.brands import load_all_brand_configs
 
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     application.include_router(eval_router)
     application.include_router(chat_router)
     application.include_router(ops_router)
+    application.include_router(voice_router)
 
     dist_dir = Path("web/dist")
     if dist_dir.exists():

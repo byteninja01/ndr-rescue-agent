@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     OUTBOUND_ENABLED: bool = Field(default=False)
     WEBHOOK_SECRET: str = Field(default="")
 
+    # Bonus Voice Call (§23)
+    VOICE_ENABLED: bool = Field(default=False)
+    TWILIO_ACCOUNT_SID: str = Field(default="")
+    TWILIO_AUTH_TOKEN: str = Field(default="")
+    TWILIO_FROM_NUMBER: str = Field(default="")
+    PUBLIC_BASE_URL: str = Field(default="")
+
 
 @lru_cache
 def get_settings() -> Settings:

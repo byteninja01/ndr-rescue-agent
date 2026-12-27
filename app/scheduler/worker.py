@@ -9,9 +9,11 @@ from sqlalchemy.orm import Session
 from app.conversation.orchestrator import ConversationOrchestrator
 from app.conversation.templates import render_template
 from app.core.brands import get_brand_config
+from app.core.config import Settings
 from app.core.security import decrypt_text, encrypt_json
 from app.models import NDR, Conversation, Job, Message, Tenant
 from app.safety.masking import KnownPII, mask_text
+from app.scheduler.voice import place_voice_nudge
 from app.tms.client import TMSClient
 from app.writeback.timeline import append_event
 
@@ -59,6 +61,7 @@ async def process_due_jobs(
     now_utc: datetime | None = None,
     now_ist: datetime | None = None,
     handoff_after_min: int = 60,
+    settings: Settings | None = None,
 ) -> dict[str, int]:
     """Process all pending DB jobs with due_at <= now_utc. Safe across restarts."""
     utc_now = now_utc or datetime.now(UTC)
@@ -181,6 +184,15 @@ async def process_due_jobs(
                 counts["skipped"] += 1
                 db.commit()
                 continue
+
+            if settings is not None and settings.VOICE_ENABLED:
+                ndr = (
+                    db.query(NDR)
+                    .filter(NDR.tenant_id == conv.tenant_id, NDR.ndr_id == conv.ndr_id)
+                    .one_or_none()
+                )
+                if ndr is not None:
+                    await place_voice_nudge(db, settings, conv, ndr, now_ist=ist_now)
 
             conv.state = "CLOSED_NO_RESPONSE"
             conv.outcome = "no_reply"
