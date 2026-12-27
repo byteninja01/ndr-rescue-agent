@@ -103,6 +103,36 @@ class LLMClassifier:
             for attempt in range(2):
                 t0 = time.monotonic()
                 try:
+                    if self.provider == "gemini":
+                        gem_url = (
+                            f"https://generativelanguage.googleapis.com/v1beta/models/"
+                            f"{self.model}:generateContent?key={self.api_key}"
+                        )
+                        gem_body = {
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {
+                                "temperature": 0.1,
+                                "responseMimeType": "application/json",
+                            },
+                        }
+                        resp = await client.post(gem_url, json=gem_body)
+                        latency_ms = int((time.monotonic() - t0) * 1000)
+                        if resp.status_code >= 500 and attempt == 0:
+                            continue
+                        if resp.status_code != 200:
+                            return None
+                        data = resp.json()
+                        content = data["candidates"][0]["content"]["parts"][0]["text"]
+                        parsed = LLMClassification.model_validate(json.loads(content))
+                        meta = data.get("usageMetadata") or {}
+                        return LLMResult(
+                            classification=parsed,
+                            model=self.model,
+                            input_tokens=int(meta.get("promptTokenCount", 0)),
+                            output_tokens=int(meta.get("candidatesTokenCount", 0)),
+                            latency_ms=latency_ms,
+                        )
+
                     resp = await client.post(
                         f"{self.base_url}/chat/completions",
                         json=body,

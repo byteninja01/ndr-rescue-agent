@@ -289,6 +289,12 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "hinglish": "Ye delivery request pehle hi close ho chuki hai. Madad ke liye kripya support se sampark karein.",
         "ta": "இந்த டெலிவரி கோரிக்கை ஏற்கனவே மூடப்பட்டது. மேலும் உதவிக்கு ஆதரவுக் குழுவைத் தொடர்பு கொள்ளவும்.",
     },
+    "reminder_nudge": {
+        "en": "Gentle reminder regarding your {brand} delivery (AWB ending {awb_last4}). Please reply with your preference or reply STOP to opt out.",
+        "hi": "आपके {brand} ऑर्डर (AWB अंत {awb_last4}) के लिए अनुस्मारक। कृपया अपना विकल्प बताएं या रोकने के लिए STOP लिखें।",
+        "hinglish": "Aapke {brand} delivery (AWB ending {awb_last4}) ke liye reminder. Kripya apna reply bhejein ya band karne ke liye STOP likhein.",
+        "ta": "உங்கள் {brand} டெலிவரி (AWB முடிவு {awb_last4}) குறித்த நினைவூட்டல். உங்கள் விருப்பத்தை அனுப்பவும் அல்லது நிறுத்த STOP என அனுப்பவும்.",
+    },
 }
 
 

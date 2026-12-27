@@ -1,0 +1,15 @@
+display_name: Bombay Shaving Co
+tone: formal
+languages:
+- en
+- hi
+- hinglish
+- ta
+allowed_actions:
+- reattempt
+- address
+- prepaid
+- rto
+reminder_after_min: 30
+quiet_hours: true
+max_clarifications: 2
