@@ -256,6 +256,15 @@ export function OpsConsole({ onGoDemo }: { onGoDemo: () => void }) {
             <button className="btn btn-secondary" onClick={onGoDemo} style={{ width: "100%", padding: "8px 14px" }}>
               Open Customer Chat Demo →
             </button>
+            <div
+              className="info-strip"
+              style={{ marginTop: 14, fontSize: 11.5, lineHeight: 1.5, color: "#334155" }}
+            >
+              <div style={{ fontWeight: 700, marginBottom: 4, color: "#0f172a" }}>How to use this demo</div>
+              <div><strong>1. Try the chat (no login):</strong> Click <em>Open Customer Chat Demo</em>, pick any NDR, and reply in English, Hindi, Hinglish, or Tamil.</div>
+              <div><strong>2. Monitor in Ops Console:</strong> Sign in with username <code className="mono">admin</code> and the password configured in <code className="mono">CONSOLE_PASSWORD</code> (shared privately with reviewers per SRD §19).</div>
+              <div><strong>3. Test safety &amp; takeover:</strong> Open a conversation to inspect masked PII, the idempotent TMS action key, the timeline, or click <em>Takeover</em>.</div>
+            </div>
           </div>
         </div>
       </div>
